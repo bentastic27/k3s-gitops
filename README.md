@@ -12,6 +12,7 @@ minecraft servers and the CoreDNS server that lets the Switch reach them.
 | creative | NodePort | java `30566/tcp`, bedrock `30133/udp` |
 | bedrockconnect | hostPort | `19132/udp` |
 | coredns | host network, bound to `NODE_IP` | `53/udp`, `53/tcp` |
+| opencode | NodePort | http `30496/tcp` |
 
 bedrockconnect and coredns can't be NodePorts: the Switch only talks to them on their
 standard ports (53 and 19132), which sit below the NodePort range. bedrockconnect uses
@@ -38,4 +39,35 @@ kubectl -n flux create configmap cluster-vars --from-literal=NODE_IP=192.168.1.x
 # public repo, so no PAT or deploy key: flux pulls over anonymous HTTPS
 kubectl apply -f https://raw.githubusercontent.com/bentastic27/k3s-gitops/main/flux/flux/gotk-components.yaml
 kubectl apply -f https://raw.githubusercontent.com/bentastic27/k3s-gitops/main/flux/flux/gotk-sync.yaml
+```
+
+## OpenCode
+
+Create the secret out-of-band before the pod starts (public repo, so credentials aren't committed):
+
+- **OpenCode Console API key (`OPENCODE_API_KEY`):** **Restricted** with **Models: Request** (all other resources **None**).
+- **GitHub fine-grained PAT (`GH_TOKEN`):** scoped to the repos the pod should access, with **Contents: Read and write** (and optionally **Pull requests: Read and write**).
+
+```
+kubectl create ns opencode
+kubectl -n opencode create secret generic opencode-secrets \
+  --from-literal=OPENCODE_PASSWORD=$(openssl rand -hex 32) \
+  --from-literal=OPENCODE_API_KEY='oc_sk_...' \
+  --from-literal=GH_TOKEN='github_pat_...' \
+  --from-literal=GIT_AUTHOR_NAME='Your Name' \
+  --from-literal=GIT_AUTHOR_EMAIL='you@example.com' \
+  --from-literal=GIT_COMMITTER_NAME='Your Name' \
+  --from-literal=GIT_COMMITTER_EMAIL='you@example.com'
+```
+
+Connect from a laptop on the LAN:
+
+```
+OPENCODE_PASSWORD='a-long-secret' opencode --server http://192.168.1.10:30496
+```
+
+To get the password:
+
+```
+kubectl -n opencode get secrets opencode-secrets -o json | jq -r '.data.OPENCODE_PASSWORD' | base64 --decode && echo
 ```
