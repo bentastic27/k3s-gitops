@@ -1,0 +1,38 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: package-tracker
+  namespace: package-tracker
+  labels:
+    app.kubernetes.io/name: package-tracker
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-dns-cluster-issuer
+    traefik.ingress.kubernetes.io/router.middlewares: package-tracker-redirect-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+  - hosts:
+    - package-tracker.beansnet.net
+    - pt.beansnet.net
+    secretName: package-tracker-tls
+  rules:
+  - host: package-tracker.beansnet.net
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: package-tracker
+            port:
+              name: http
+  - host: pt.beansnet.net
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: package-tracker
+            port:
+              name: http
