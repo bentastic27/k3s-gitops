@@ -7,3 +7,4 @@ resources:
 - cert-manager
 - kubernetes-secret-generator
 - package-tracker
+- system-upgrade
