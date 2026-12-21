@@ -64,36 +64,6 @@ zone. Flux substitutes the AWS keys into the `cert-manager` namespace Secret
 that the ClusterIssuer references, and the email and hosted zone ID into the
 ClusterIssuer itself.
 
-## OpenCode
-
-Create the secret out-of-band before the pod starts (public repo, so credentials aren't committed):
-
-- **OpenCode Console API key (`OPENCODE_API_KEY`):** **Restricted** with **Models: Request** (all other resources **None**).
-- **GitHub fine-grained PAT (`GH_TOKEN`):** scoped to the repos the pod should access, with **Contents: Read and write** (and optionally **Pull requests: Read and write**).
-
-```
-kubectl create ns opencode
-kubectl -n opencode create secret generic opencode-secrets \
-  --from-literal=OPENCODE_PASSWORD=$(openssl rand -hex 32) \
-  --from-literal=OPENCODE_API_KEY='oc_sk_...' \
-  --from-literal=GH_TOKEN='github_pat_...' \
-  --from-literal=GIT_AUTHOR_NAME='Your Name' \
-  --from-literal=GIT_AUTHOR_EMAIL='you@example.com' \
-  --from-literal=GIT_COMMITTER_NAME='Your Name' \
-  --from-literal=GIT_COMMITTER_EMAIL='you@example.com'
-```
-
-Connect from a laptop on the LAN:
-
-```
-OPENCODE_PASSWORD='a-long-secret' opencode --server http://192.168.1.10:30496
-```
-
-To get the password:
-
-```
-kubectl -n opencode get secrets opencode-secrets -o json | jq -r '.data.OPENCODE_PASSWORD' | base64 --decode && echo
-```
 
 ## Package Tracker
 

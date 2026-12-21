@@ -4,7 +4,6 @@ resources:
 - flux
 - minecraft
 - coredns
-- opencode
 - cert-manager
 - kubernetes-secret-generator
 - package-tracker
